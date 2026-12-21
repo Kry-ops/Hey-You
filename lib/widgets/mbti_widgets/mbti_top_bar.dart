@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_colors.dart';
 import '../../core/app_assets.dart';
+import '../../widgets/app_popup_menu.dart';
 import '../../widgets/asset_or_icon.dart';
 import '../../utils/mbti_layout.dart';
 
@@ -31,27 +32,31 @@ class TopBar extends StatelessWidget {
         ),
 
         // Dropdown menu.
-        PopupMenuButton<String>(
+        AppPopupMenuButton(
           tooltip: 'Menu',
-          padding: EdgeInsets.zero,
-          color: AppColors.cream,
-          elevation: MbtiLayout.menuElevation,
-          menuPadding: const EdgeInsets.symmetric(
-            vertical: MbtiLayout.menuVerticalPadding,
-          ),
-          constraints: const BoxConstraints(
-            minWidth: MbtiLayout.menuMinWidth,
-            maxWidth: MbtiLayout.menuMaxWidth,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              MbtiLayout.menuRadius,
+          buttonBackgroundColor: AppColors.dark,
+          buttonIconColor: AppColors.cream,
+          buttonRadius: MbtiLayout.topButtonRadius,
+          items: const [
+            AppPopupMenuItemData(
+              value: 'help',
+              label: 'Petunjuk',
+              assetPath: AppAssets.iconPetunjuk,
+              fallbackIcon: Icons.help_outline_rounded,
             ),
-          ),
-
-
-
-          // Properti textStyle dihapus karena tidak tersedia di sini.
+            AppPopupMenuItemData(
+              value: 'greeting',
+              label: 'Hai NYET 🫶',
+              assetPath: AppAssets.iconHaiNyet,
+              fallbackIcon: Icons.favorite_border_rounded,
+            ),
+            AppPopupMenuItemData(
+              value: 'music',
+              label: 'Backsound Music',
+              assetPath: AppAssets.iconMusicMBTI,
+              fallbackIcon: Icons.library_music_rounded,
+            ),
+          ],
           onSelected: (value) {
             if (value == 'help') {
               showDialog<void>(
@@ -110,7 +115,6 @@ class TopBar extends StatelessWidget {
                       fontSize: 16,
                     ),
                   ),
-                  // actionsAlignment: MainAxisAlignment.center,
                   actions: [
                     TextButton(
                       onPressed: () {
@@ -134,104 +138,6 @@ class TopBar extends StatelessWidget {
               );
             }
           },
-
-          
-          // Daftar pilihan menu beserta ikon kustom.
-          itemBuilder: (context) => [
-            // Menu petunjuk tes.
-            const PopupMenuItem<String>(
-              value: 'help',
-              height: 42,
-              // padding: EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  AssetOrIcon(
-                    assetPath: AppAssets.iconPetunjuk,
-                    fallbackIcon: Icons.help_outline_rounded,
-                    size: MbtiLayout.menuIconSize,
-                    color: AppColors.dark,
-                  ),
-                  SizedBox(width: 10),
-                  Text(
-                    'Petunjuk',
-                    style: TextStyle(
-                      fontSize: MbtiLayout.menuTextSize,
-                      color: AppColors.dark,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Menu sapaan Hai NYET.
-            const PopupMenuItem<String>(
-              value: 'greeting',
-              height: 42,
-              // padding: EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  AssetOrIcon(
-                    assetPath: AppAssets.iconHaiNyet,
-                    fallbackIcon: Icons.favorite_border_rounded,
-                    size: MbtiLayout.menuIconSize,
-                    color: AppColors.dark,
-                  ),
-                  SizedBox(width: 10),
-                  Text(
-                    'Hai NYET 🫶',
-                    style: TextStyle(
-                      fontSize: MbtiLayout.menuTextSize,
-                      color: AppColors.dark,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-
-            const PopupMenuItem<String>(
-              value: 'music',
-              height: 42,
-              // padding: EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                children: [
-                  AssetOrIcon(
-                    assetPath: AppAssets.iconMusicMBTI,
-                    fallbackIcon: Icons.library_music_rounded,
-                    size: MbtiLayout.menuIconSize,
-                    color: AppColors.dark,
-                  ),
-                  SizedBox(width: 10),
-                  Text(
-                    'Backsound Music',
-                    style: TextStyle(
-                      fontSize: MbtiLayout.menuTextSize,
-                      color: AppColors.dark,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-
-
-          child: Container(
-            width: MbtiLayout.topButtonSize,
-            height: MbtiLayout.topButtonSize,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.dark,
-              borderRadius: BorderRadius.circular(
-                MbtiLayout.topButtonRadius,
-              ),
-            ),
-            child: AssetOrIcon(
-              assetPath: AppAssets.iconMenu,
-              fallbackIcon: Icons.sort,
-              size: MbtiLayout.topButtonIconSize,
-              color: AppColors.cream,
-            ),
-          ),
         ),
       ],
     );

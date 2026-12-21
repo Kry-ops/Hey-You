@@ -1,30 +1,56 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:hey_you/main.dart';
+import 'package:hey_you/pages/first_loading_page.dart';
+import 'package:hey_you/pages/home_page.dart';
+import 'package:hey_you/service/audio_manager.dart';
+
+class _NoopAudioBackend implements AudioPlaybackBackend {
+  @override
+  bool get isPaused => false;
+
+  @override
+  Stream<void> get onComplete => const Stream<void>.empty();
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  Future<void> playAsset(String asset, {required double volume}) async {}
+
+  @override
+  Future<void> resume() async {}
+
+  @override
+  Future<void> stop() async {}
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  late AudioManager testAudioManager;
+
+  setUpAll(() {
+    testAudioManager = AudioManager.forTesting(_NoopAudioBackend());
+    AudioManager.setInstanceForTesting(testAudioManager);
+  });
+
+  tearDownAll(() async {
+    await testAudioManager.disposeForTesting();
+  });
+
+  testWidgets('MyApp menampilkan FirstLoadingPage lalu masuk ke HomePage', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.byType(FirstLoadingPage), findsOneWidget);
+    expect(find.byType(HomePage), findsNothing);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(HomePage), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
   });
 }

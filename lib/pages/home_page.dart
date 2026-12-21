@@ -1,6 +1,7 @@
 // home_page.dart
 import 'package:flutter/material.dart';
 
+import 'profile_page.dart';
 import 'test_mbti_page.dart';
 import '../core/app_colors.dart';
 import '../core/app_assets.dart';
@@ -55,8 +56,8 @@ class _HomePageState extends State<HomePage> {
     AudioManager.instance.startIfNeeded();
   }
   // Membuka halaman tujuan.
-  void _openPage(Widget page) {
-    Navigator.of(context).push(
+  Future<void> _openPage(Widget page) {
+    return Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => page),
     );
   }
@@ -81,7 +82,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   // Menangani navigasi navbar bawah.
-  void _handleNavTap(int index) {
+  Future<void> _handleNavTap(int index) async {
     setState(() {
       _navIndex = index;
     });
@@ -89,15 +90,19 @@ class _HomePageState extends State<HomePage> {
     // Home adalah halaman yang sedang dibuka.
     if (index == 0) return;
 
-    // Buka halaman dummy berdasarkan menu yang dipilih.
     switch (index) {
       case 1:
-        _openPage(const PlaceholderPage('Pets'));
+        await _openPage(const PlaceholderPage('Pets'));
         break;
       case 2:
-        _openPage(const PlaceholderPage('Profile'));
+        await _openPage(const ProfilePage());
         break;
     }
+
+    if (!mounted) return;
+    setState(() {
+      _navIndex = 0;
+    });
   }
 
   @override

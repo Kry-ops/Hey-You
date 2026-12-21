@@ -1,5 +1,6 @@
 // mbti_layout.dart
 import '../core/app_text.dart';
+import '../widgets/app_popup_menu.dart';
 
 
 // Posisi satu dekorasi: right dan size dihitung dari LEBAR layar,
@@ -106,28 +107,30 @@ class MbtiLayout {
   static const double curtainRollerOverhang = 6; // gulungan lebih lebar dari kartu
 
   // TOMBOL MENU BAGIAN ATAS
-  // Lebar minimum dan maksimum dropdown.
-  static const double menuMinWidth = 230;
-  static const double menuMaxWidth = 265;
+  // Lebar minimum dan maksimum dropdown disamakan agar konsisten antarhalaman.
+  static const double menuMinWidth = AppPopupMenuStyle.menuWidth;
+  static const double menuMaxWidth = AppPopupMenuStyle.menuWidth;
 
   // Jarak vertikal isi dropdown dari tepinya.
-  static const double menuVerticalPadding = 3;
+  static const double menuVerticalPadding =
+      AppPopupMenuStyle.menuVerticalPadding;
   // Jarak horizontal isi menu dari tepi dropdown.
-  static const double menuHorizontalPadding = 12;
+  static const double menuHorizontalPadding =
+      AppPopupMenuStyle.menuHorizontalPadding;
   // Tinggi setiap pilihan menu.
-  static const double menuItemHeight = 42;
+  static const double menuItemHeight = AppPopupMenuStyle.menuItemHeight;
   // Radius sudut dropdown.
-  static const double menuRadius = 10;
+  static const double menuRadius = AppPopupMenuStyle.menuRadius;
   // Tinggi elevasi atau bayangan dropdown.
-  static const double menuElevation = 8;
+  static const double menuElevation = AppPopupMenuStyle.menuElevation;
 
   // IKON DI DALAM DROPDOWN
   // Ukuran ikon Petunjuk Tes dan Hai NYET.
-  static const double menuIconSize = 22;
+  static const double menuIconSize = AppPopupMenuStyle.menuIconSize;
   // Jarak ikon ke tulisan.
-  static const double menuIconTextGap = 20;
+  static const double menuIconTextGap = AppPopupMenuStyle.menuIconTextGap;
   // Ukuran tulisan menu.
-  static const double menuTextSize = 14;
+  static const double menuTextSize = AppPopupMenuStyle.menuTextSize;
 
   // DIALOG PETUNJUK DAN SAPAAN
   // Radius sudut dialog.

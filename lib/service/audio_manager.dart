@@ -1,6 +1,8 @@
+import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 // ============================================================
 // DATA LAGU
@@ -21,28 +23,113 @@ class MusicTrack {
 }
 
 // ============================================================
+// BACKEND PEMUTAR AUDIO (MEMUDAHKAN PENGUJIAN)
+// ============================================================
+
+@visibleForTesting
+abstract class AudioPlaybackBackend {
+  Future<void> playAsset(String asset, {required double volume});
+  Future<void> pause();
+  Future<void> resume();
+  Future<void> stop();
+  bool get isPaused;
+  Stream<void> get onComplete;
+}
+
+class _AudioPlayersBackend implements AudioPlaybackBackend {
+  _AudioPlayersBackend(this.player);
+
+  final AudioPlayer player;
+  bool _paused = false;
+
+  @override
+  bool get isPaused => _paused || player.state == PlayerState.paused;
+
+  @override
+  Stream<void> get onComplete => player.onPlayerComplete;
+
+  @override
+  Future<void> playAsset(String asset, {required double volume}) async {
+    _paused = false;
+    try {
+      await player.play(AssetSource(asset), volume: volume);
+    } on MissingPluginException {
+      // Abaikan jika plugin audio tidak tersedia (misalnya saat widget test).
+    }
+  }
+
+  @override
+  Future<void> pause() async {
+    _paused = true;
+    try {
+      await player.pause();
+    } on MissingPluginException {
+      // Abaikan jika plugin audio tidak tersedia.
+    }
+  }
+
+  @override
+  Future<void> resume() async {
+    _paused = false;
+    try {
+      await player.resume();
+    } on MissingPluginException {
+      // Abaikan jika plugin audio tidak tersedia.
+    }
+  }
+
+  @override
+  Future<void> stop() async {
+    _paused = false;
+    try {
+      await player.stop();
+    } on MissingPluginException {
+      // Abaikan jika plugin audio tidak tersedia.
+    }
+  }
+}
+
+// ============================================================
 // AUDIO MANAGER
 // ============================================================
 
 class AudioManager {
-  AudioManager._() {
-    _musicPlayer.onPlayerComplete.listen((_) {
+  AudioManager._internal(this._backend, [this._musicPlayer]) {
+    _completeSubscription = _backend.onComplete.listen((_) {
       _playNext();
     });
   }
 
-  static final AudioManager instance = AudioManager._();
+  factory AudioManager._createInstance() {
+    final player = AudioPlayer();
+    return AudioManager._internal(
+      _AudioPlayersBackend(player),
+      player,
+    );
+  }
 
-  final AudioPlayer _musicPlayer = AudioPlayer();
-  // final AudioPlayer _effectPlayer = AudioPlayer();
+  @visibleForTesting
+  factory AudioManager.forTesting(AudioPlaybackBackend backend) {
+    return AudioManager._internal(backend);
+  }
+
+  static AudioManager _instance = AudioManager._createInstance();
+
+  static AudioManager get instance => _instance;
+
+  @visibleForTesting
+  static void setInstanceForTesting(AudioManager manager) {
+    _instance = manager;
+  }
+
+  final AudioPlaybackBackend _backend;
+  final AudioPlayer? _musicPlayer;
+  StreamSubscription<void>? _completeSubscription;
 
   // ==========================================================
   // DAFTAR BACKSOUND
   // Path dimulai dari dalam folder assets/, bukan assets/
   // ==========================================================
-  // - assets/music_assets/backsound_music_assets/cc2_music_by_andriih.mp3
-  // - assets/music_assets/backsound_music_assets/soft_chillhop_by_desifreemusic.mp3
-  // - assets/music_assets/backsound_music_assets/bookshop_afternoon_by_alex_morgan.mp3
   static const List<MusicTrack> tracks = [
     MusicTrack(
       id: 'split_memmories',
@@ -97,7 +184,13 @@ class AudioManager {
 
   final ValueNotifier<bool> isPlaying = ValueNotifier<bool>(false);
 
-  AudioPlayer get musicPlayer => _musicPlayer;
+  AudioPlayer get musicPlayer {
+    final player = _musicPlayer;
+    if (player == null) {
+      throw StateError('musicPlayer is not available in test mode.');
+    }
+    return player;
+  }
 
   List<MusicTrack> get selectedTracks => tracks
       .where((track) => _selectedIds.contains(track.id))
@@ -105,6 +198,56 @@ class AudioManager {
 
   int _currentIndex = -1;
   bool _started = false;
+  bool _isAppInForeground = true;
+  bool _pausedByLifecycle = false;
+  bool _pendingAutoStart = false;
+
+  // ==========================================================
+  // PENANGANAN LIFECYCLE APLIKASI
+  // ==========================================================
+
+  Future<void> handleAppLifecycleState(AppLifecycleState state) async {
+    switch (state) {
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        _isAppInForeground = false;
+        if (isPlaying.value) {
+          _pausedByLifecycle = true;
+          isPlaying.value = false;
+          await _backend.pause();
+        }
+      case AppLifecycleState.detached:
+        _isAppInForeground = false;
+        _pausedByLifecycle = false;
+        _pendingAutoStart = false;
+        isPlaying.value = false;
+        await _backend.stop();
+      case AppLifecycleState.resumed:
+        _isAppInForeground = true;
+        if (_pendingAutoStart && !_started) {
+          _pendingAutoStart = false;
+          await startIfNeeded();
+        } else if (_pausedByLifecycle) {
+          _pausedByLifecycle = false;
+          final current = currentTrack.value;
+          if (selectedTracks.isNotEmpty && current != null) {
+            if (_backend.isPaused) {
+              await _backend.resume();
+              if (!_isAppInForeground) {
+                _pausedByLifecycle = true;
+                isPlaying.value = false;
+                await _backend.pause();
+                return;
+              }
+              isPlaying.value = true;
+            } else {
+              await _playTrack(current);
+            }
+          }
+        }
+    }
+  }
 
   // ==========================================================
   // AUTO PLAY SAAT HOME DIBUKA
@@ -116,6 +259,11 @@ class AudioManager {
     final queue = selectedTracks;
     if (queue.isEmpty) return;
 
+    if (!_isAppInForeground) {
+      _pendingAutoStart = true;
+      return;
+    }
+
     _started = true;
     await _playTrack(queue.first);
   }
@@ -125,6 +273,7 @@ class AudioManager {
   // ==========================================================
 
   Future<void> applyPlaylist(Set<String> ids) async {
+    _pausedByLifecycle = false;
     _selectedIds
       ..clear()
       ..addAll(ids);
@@ -133,9 +282,10 @@ class AudioManager {
 
     if (queue.isEmpty) {
       _started = false;
+      _pendingAutoStart = false;
       _currentIndex = -1;
 
-      await _musicPlayer.stop();
+      await _backend.stop();
       currentTrack.value = null;
       isPlaying.value = false;
       return;
@@ -178,10 +328,23 @@ class AudioManager {
 
     currentTrack.value = track;
 
-    await _musicPlayer.play(
-      AssetSource(track.asset),
+    if (!_isAppInForeground) {
+      _pausedByLifecycle = true;
+      isPlaying.value = false;
+      return;
+    }
+
+    await _backend.playAsset(
+      track.asset,
       volume: 0.35,
     );
+
+    if (!_isAppInForeground) {
+      _pausedByLifecycle = true;
+      isPlaying.value = false;
+      await _backend.pause();
+      return;
+    }
 
     isPlaying.value = true;
   }
@@ -192,16 +355,26 @@ class AudioManager {
 
   Future<void> togglePlayPause() async {
     if (selectedTracks.isEmpty) return;
+    _pausedByLifecycle = false;
 
     if (isPlaying.value) {
-      await _musicPlayer.pause();
+      await _backend.pause();
       isPlaying.value = false;
     } else {
-      if (currentTrack.value == null) {
+      final current = currentTrack.value;
+      if (current == null) {
         await startIfNeeded();
-      } else {
-        await _musicPlayer.resume();
+      } else if (_backend.isPaused) {
+        await _backend.resume();
+        if (!_isAppInForeground) {
+          _pausedByLifecycle = true;
+          isPlaying.value = false;
+          await _backend.pause();
+          return;
+        }
         isPlaying.value = true;
+      } else {
+        await _playTrack(current);
       }
     }
   }
@@ -211,10 +384,12 @@ class AudioManager {
   // ==========================================================
 
   Future<void> next() async {
+    _pausedByLifecycle = false;
     await _playNext();
   }
 
   Future<void> previous() async {
+    _pausedByLifecycle = false;
     final queue = selectedTracks;
     if (queue.isEmpty) return;
 
@@ -239,14 +414,10 @@ class AudioManager {
     await _playTrack(queue[nextIndex]);
   }
 
-  // ==========================================================
-  // SOUND EFFECT MBTI
-  // ==========================================================
-
-  // Future<void> playEffect(String fileName) async {
-  //     await _effectPlayer.play(
-  //     AssetSource('$fileName'),
-  //     volume: 0.75,
-  //   );
-  // }
+  @visibleForTesting
+  Future<void> disposeForTesting() async {
+    await _completeSubscription?.cancel();
+    currentTrack.dispose();
+    isPlaying.dispose();
+  }
 }

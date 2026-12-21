@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_colors.dart';
 import '../../core/app_assets.dart';
 import '../../utils/home_layout.dart';
+import '../app_popup_menu.dart';
 import '../asset_or_icon.dart';
 
 // HEADER CAROUSEL
@@ -161,96 +162,34 @@ class _VideoHeaderState extends State<VideoHeader> {
             Positioned(
               top: 8,
               right: 8,
-              child: PopupMenuButton<String>(
+              child: AppPopupMenuButton(
                 tooltip: 'Pengaturan aplikasi',
-                color: const Color(0xFFFCF1D0),
-                surfaceTintColor: Colors.transparent,
-                // Kirim pilihan ke HomePage.
+                buttonBackgroundColor: AppColors.overlay,
+                buttonIconColor: AppColors.dark,
+                buttonRadius: 12,
                 onSelected: (value) {
                   widget.onMenuSelected?.call(value);
                 },
-
-                itemBuilder: (context) => [
-                  // Menu Settings.
-                  PopupMenuItem<String>(
+                items: const [
+                  AppPopupMenuItemData(
                     value: 'settings',
-                    child: Row(
-                      children: [
-                        AssetOrIcon(
-                          assetPath: AppAssets.iconSettings,
-                          fallbackIcon: Icons.settings_outlined,
-                          size: 20,
-                          color: AppColors.dark,
-                        ),
-                        const SizedBox(width: 12),
-                        const Text(
-                          'Settings',
-                          style: TextStyle(
-                            color: AppColors.dark,
-                          ),
-                        ),
-                      ],
-                    ),
+                    label: 'Settings',
+                    assetPath: AppAssets.iconSettings,
+                    fallbackIcon: Icons.settings_outlined,
                   ),
-
-                  // Menu Theme.
-                  PopupMenuItem<String>(
+                  AppPopupMenuItemData(
                     value: 'theme',
-                    child: Row(
-                      children: [
-                        AssetOrIcon(
-                          assetPath: AppAssets.iconTheme,
-                          fallbackIcon: Icons.palette_outlined,
-                          size: 20,
-                          color: AppColors.dark,
-                        ),
-                        const SizedBox(width: 12),
-                        const Text(
-                          'Dark theme',
-                          style: TextStyle(
-                            color: AppColors.dark,
-                          ),
-                        ),
-                      ],
-                    ),
+                    label: 'Dark theme',
+                    assetPath: AppAssets.iconTheme,
+                    fallbackIcon: Icons.palette_outlined,
                   ),
-
-                  PopupMenuItem<String>(
+                  AppPopupMenuItemData(
                     value: 'music',
-                    child: Row(
-                      children: [
-                        AssetOrIcon(
-                          assetPath: AppAssets.iconMusic,
-                          fallbackIcon: Icons.library_music_rounded,
-                          size: 20,
-                          color: AppColors.dark,
-                        ),
-                        const SizedBox(width: 12),
-                        const Text(
-                          'Backsound Music',
-                          style: TextStyle(
-                            color: AppColors.dark,
-                          ),
-                        ),
-                      ],
-                    ),
+                    label: 'Backsound Music',
+                    assetPath: AppAssets.iconMusic,
+                    fallbackIcon: Icons.library_music_rounded,
                   ),
                 ],
-
-                // Tampilan tombol dropdown.
-                child: Container(
-                  width: HomeLayout.overlayButtonSize,
-                  height: HomeLayout.overlayButtonSize,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.overlay,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.sort,
-                    color: AppColors.dark,
-                  ),
-                ),
               ),
             ),
           ],

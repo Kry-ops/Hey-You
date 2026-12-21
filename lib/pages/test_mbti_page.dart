@@ -1,9 +1,12 @@
 // test_mbti_page.dart
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/app_colors.dart';
 
 import '../model/mbti_data.dart';
+import '../service/local_database.dart';
 import '../utils/mbti_layout.dart';
 import '../widgets/mbti_widgets/curtain_reveal.dart';
 import '../widgets/mbti_widgets/mbti_cards.dart';
@@ -17,7 +20,10 @@ import '../widgets/mbti_widgets/mbti_top_bar.dart';
 enum _Phase { intro, question, rest, result }
 
 class TestMbtiPage extends StatefulWidget {
-  const TestMbtiPage({super.key});
+  const TestMbtiPage({super.key, this.database});
+
+  final LocalDatabase? database;
+
   @override
   State<TestMbtiPage> createState() => _TestMbtiPageState();
 }
@@ -29,6 +35,10 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
   int _index = 0; // soal yang sedang tampil*
   _Phase _phase = _Phase.intro;
   MbtiOutcome? _outcome;
+  bool _hasSavedOutcome = false;
+  bool _isOutcomeSaved = false;
+
+  LocalDatabase get _db => widget.database ?? LocalDatabase.instance;
   int get _total => mbtiQuestions.length;
   int get _answeredCount => _answers.where((a) => a != null).length;
   // Tombol kembali: beri konfirmasi jika sudah ada soal yang dijawab.
@@ -87,8 +97,23 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
   void _startTest() {
     setState(() {
       _index = 0;
+      _hasSavedOutcome = false;
+      _isOutcomeSaved = false;
       _phase = _Phase.question;
     });
+  }
+
+  Future<void> _saveOutcomeToHistory(MbtiOutcome outcome) async {
+    try {
+      await _db.saveMbtiOutcome(outcome);
+      if (!mounted) return;
+      setState(() {
+        _isOutcomeSaved = true;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Gagal menyimpan hasil MBTI ke history: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   void _handleNext() {
@@ -150,10 +175,12 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
 
       return;
     }
+    MbtiOutcome? completedOutcome;
     setState(() {
       if (_index == _total - 1) {
         // Soal terakhir: hitung hasil.
-        _outcome = calculateOutcome(_answers);
+        completedOutcome = calculateOutcome(_answers);
+        _outcome = completedOutcome;
         _phase = _Phase.result;
       } else if ((_index + 1) % MbtiConfig.restEvery == 0) {
         // Kelipatan restEvery: tampilkan jeda istirahat.
@@ -162,6 +189,11 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
         _index++;
       }
     });
+
+    if (completedOutcome != null && !_hasSavedOutcome) {
+      _hasSavedOutcome = true;
+      unawaited(_saveOutcomeToHistory(completedOutcome!));
+    }
   }
   void _handlePrevious() {
     if (_index == 0) return;
@@ -189,6 +221,8 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
       _answers.fillRange(0, _total, null);
       _index = 0;
       _outcome = null;
+      _hasSavedOutcome = false;
+      _isOutcomeSaved = false;
       _phase = _Phase.intro;
     });
   }
@@ -240,6 +274,28 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
             key: const ValueKey('result-curtain'),
             child: ResultCard(outcome: _outcome!),
           ),
+          if (_isOutcomeSaved) ...[
+            const SizedBox(height: 12),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 16,
+                  color: AppColors.green,
+                ),
+                SizedBox(width: 6),
+                Text(
+                  'Hasil tersimpan di History Profile',
+                  style: TextStyle(
+                    color: AppColors.dark,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 16),
           PillButton(
             label: 'Ulangi Tes',
