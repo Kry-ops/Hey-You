@@ -1,8 +1,8 @@
 // swipe_feature_button.dart
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_text.dart';
+import '../../core/app_theme.dart';
 import '../../utils/home_layout.dart';
 import '../asset_or_icon.dart';
 // TOMBOL FITUR SWIPE
@@ -86,6 +86,8 @@ class _SwipeFeatureButtonState extends State<SwipeFeatureButton> {
  
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final buttonWidth = constraints.maxWidth;
@@ -108,15 +110,23 @@ class _SwipeFeatureButtonState extends State<SwipeFeatureButton> {
             buttonWidth * HomeLayout.trailLabelCenter * 2;
         // Saat digeser, animasi dimatikan agar mengikuti jari.
         final animDuration = _dragging ? Duration.zero : _resetDuration;
+        final resolvedBorder = widget.border ??
+            (palette.surfaceBorder != palette.surface
+                ? Border.all(
+                    color: palette.surfaceBorder,
+                    width: palette.isFestiveChristmas ? 1.3 : 1.0,
+                  )
+                : null);
+
         return Container(
           height: _height,
  
-          // Bingkai cokelat tua. Bagian ini tetap terlihat di sekeliling
+          // Bingkai permukaan. Bagian ini tetap terlihat di sekeliling
           // jejak warna.
           decoration: BoxDecoration(
-            color: AppColors.dark,
+            color: palette.surface,
             borderRadius: BorderRadius.circular(_height / 2),
-            border: widget.border, // Border dari pemanggilan widget.
+            border: resolvedBorder,
           ),
  
           child: Stack(
@@ -129,7 +139,9 @@ class _SwipeFeatureButtonState extends State<SwipeFeatureButton> {
                   ),
                   child: Text(
                     widget.label,
-                    style: AppText.featureTitle,
+                    style: AppText.featureTitle.copyWith(
+                      color: palette.onSurface,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -161,7 +173,9 @@ class _SwipeFeatureButtonState extends State<SwipeFeatureButton> {
                         child: Center(
                           child: Text(
                             widget.label,
-                            style: AppText.featureTitle,
+                            style: AppText.featureTitle.copyWith(
+                              color: palette.onAccent,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -222,7 +236,7 @@ class _SwipeFeatureButtonState extends State<SwipeFeatureButton> {
                       assetPath: widget.assetPath,
                       fallbackIcon: widget.fallbackIcon,
                       size: HomeLayout.featureIconSize,
-                      color: AppColors.cream,
+                      color: palette.onAccent,
                     ),
                   ),
                 ),

@@ -1,8 +1,8 @@
 // music_popup.dart
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_assets.dart';
+import '../../core/app_theme.dart';
 import '../../widgets/asset_or_icon.dart';
 import '../../service/audio_manager.dart';
 
@@ -36,6 +36,8 @@ class _MusicPopupState extends State<MusicPopup> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 22),
@@ -44,8 +46,12 @@ class _MusicPopupState extends State<MusicPopup> {
         child: Container(
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
           decoration: BoxDecoration(
-            color: AppColors.dark,
+            color: palette.surface,
             borderRadius: BorderRadius.circular(32),
+            border: Border.all(
+              color: palette.surfaceBorder,
+              width: 1.2,
+            ),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x33000000),
@@ -61,10 +67,10 @@ class _MusicPopupState extends State<MusicPopup> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // JUDUL POPUP
-                const Text(
+                Text(
                   'Music',
                   style: TextStyle(
-                    color: AppColors.cream,
+                    color: palette.onSurface,
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.5,
@@ -74,16 +80,16 @@ class _MusicPopupState extends State<MusicPopup> {
                 const SizedBox(height: 12),
 
                 // PANEL PEMUTAR
-                _buildPlayer(),
+                _buildPlayer(palette),
 
                 const SizedBox(height: 20),
 
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Music List:',
                     style: TextStyle(
-                      color: AppColors.cream,
+                      color: palette.onSurface,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 1,
@@ -113,6 +119,7 @@ class _MusicPopupState extends State<MusicPopup> {
                                 width: 28,
                                 child: _MusicCheckbox(
                                   value: checked,
+                                  palette: palette,
                                   onChanged: (value) {
                                     setState(() {
                                       if (value) {
@@ -132,8 +139,8 @@ class _MusicPopupState extends State<MusicPopup> {
                                   '${track.title} by ${track.artist}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppColors.cream,
+                                  style: TextStyle(
+                                    color: palette.onSurface,
                                     fontSize: 12.5,
                                   ),
                                 ),
@@ -157,8 +164,8 @@ class _MusicPopupState extends State<MusicPopup> {
                     Navigator.of(context).pop();
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.green,
-                    foregroundColor: AppColors.cream,
+                    backgroundColor: palette.primaryAccent,
+                    foregroundColor: palette.onAccent,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
                       vertical: 10,
@@ -183,12 +190,15 @@ class _MusicPopupState extends State<MusicPopup> {
     );
   }
 
-  Widget _buildPlayer() {
+  Widget _buildPlayer(AppPalette palette) {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
       decoration: BoxDecoration(
-        color: AppColors.cream,
+        color: palette.popupBackground,
         borderRadius: BorderRadius.circular(16),
+        border: palette.popupBorder.a > 0
+            ? Border.all(color: palette.popupBorder, width: 1)
+            : null,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -200,19 +210,19 @@ class _MusicPopupState extends State<MusicPopup> {
               return Column(
                 children: [
                   Text(
-                    track?.title ?? 'No Music Selected',//the tittle isnt defined
+                    track?.title ?? 'No Music Selected',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.dark,
+                    style: TextStyle(
+                      color: palette.onPopup,
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
-                    track?.artist ?? 'Pilih lagu untuk memulai',//the getter artist isnt defined
-                    style: const TextStyle(
-                      color: AppColors.dark,
+                    track?.artist ?? 'Pilih lagu untuk memulai',
+                    style: TextStyle(
+                      color: palette.onPopup,
                       fontSize: 10,
                     ),
                   ),
@@ -253,15 +263,15 @@ class _MusicPopupState extends State<MusicPopup> {
                         children: [
                           Text(
                             _formatDuration(position),
-                            style: const TextStyle(
-                              color: AppColors.dark,
+                            style: TextStyle(
+                              color: palette.onPopup,
                               fontSize: 9,
                             ),
                           ),
                           Text(
                             _formatDuration(duration),
-                            style: const TextStyle(
-                              color: AppColors.dark,
+                            style: TextStyle(
+                              color: palette.onPopup,
                               fontSize: 9,
                             ),
                           ),
@@ -280,9 +290,9 @@ class _MusicPopupState extends State<MusicPopup> {
                                 const RoundSliderOverlayShape(
                               overlayRadius: 8,
                             ),
-                            activeTrackColor: AppColors.green,
-                            inactiveTrackColor: AppColors.dark,
-                            thumbColor: AppColors.green,
+                            activeTrackColor: palette.primaryAccent,
+                            inactiveTrackColor: palette.onPopup,
+                            thumbColor: palette.primaryAccent,
                           ),
                           child: Slider(
                             min: 0,
@@ -319,9 +329,9 @@ class _MusicPopupState extends State<MusicPopup> {
                   IconButton(
                     tooltip: 'Previous',
                     onPressed: _audio.previous,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.skip_previous_rounded,
-                      color: AppColors.dark,
+                      color: palette.onPopup,
                       size: 26,
                     ),
                   ),
@@ -332,16 +342,16 @@ class _MusicPopupState extends State<MusicPopup> {
                       playing
                           ? Icons.pause_rounded
                           : Icons.play_arrow_rounded,
-                      color: AppColors.dark,
+                      color: palette.onPopup,
                       size: 36,
                     ),
                   ),
                   IconButton(
                     tooltip: 'Next',
                     onPressed: _audio.next,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.skip_next_rounded,
-                      color: AppColors.dark,
+                      color: palette.onPopup,
                       size: 26,
                     ),
                   ),
@@ -363,10 +373,12 @@ class _MusicPopupState extends State<MusicPopup> {
 class _MusicCheckbox extends StatelessWidget {
   const _MusicCheckbox({
     required this.value,
+    required this.palette,
     required this.onChanged,
   });
 
   final bool value;
+  final AppPalette palette;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -382,9 +394,9 @@ class _MusicCheckbox extends StatelessWidget {
             height: 22,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.cream,
+              color: palette.popupBackground,
               border: Border.all(
-                color: AppColors.dark,
+                color: palette.onPopup,
                 width: 1.5,
               ),
               borderRadius: BorderRadius.circular(10),
@@ -394,7 +406,7 @@ class _MusicCheckbox extends StatelessWidget {
                     assetPath: AppAssets.iconCheck,
                     fallbackIcon: Icons.check_rounded,
                     size: 17,
-                    color: AppColors.green,
+                    color: palette.primaryAccent,
                   )
                 : null,
           ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_assets.dart';
-import '../core/app_colors.dart';
+import '../core/app_theme.dart';
 import 'asset_or_icon.dart';
 
 /// Konfigurasi ukuran dan tampilan standar popup menu kanan atas.
@@ -45,8 +45,8 @@ class AppPopupMenuButton extends StatelessWidget {
     required this.items,
     required this.onSelected,
     this.tooltip = 'Menu',
-    this.buttonBackgroundColor = AppColors.dark,
-    this.buttonIconColor = AppColors.cream,
+    this.buttonBackgroundColor,
+    this.buttonIconColor,
     this.buttonRadius = AppPopupMenuStyle.triggerButtonRadius,
     this.buttonIconAssetPath = AppAssets.iconMenu,
     this.buttonFallbackIcon = Icons.sort,
@@ -55,18 +55,22 @@ class AppPopupMenuButton extends StatelessWidget {
   final List<AppPopupMenuItemData> items;
   final ValueChanged<String> onSelected;
   final String tooltip;
-  final Color buttonBackgroundColor;
-  final Color buttonIconColor;
+  final Color? buttonBackgroundColor;
+  final Color? buttonIconColor;
   final double buttonRadius;
   final String buttonIconAssetPath;
   final IconData buttonFallbackIcon;
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final resolvedButtonBg = buttonBackgroundColor ?? palette.topButtonBg;
+    final resolvedButtonIcon = buttonIconColor ?? palette.topButtonIcon;
+
     return PopupMenuButton<String>(
       tooltip: tooltip,
       padding: EdgeInsets.zero,
-      color: AppColors.cream,
+      color: palette.popupBackground,
       surfaceTintColor: Colors.transparent,
       elevation: AppPopupMenuStyle.menuElevation,
       position: PopupMenuPosition.under,
@@ -80,6 +84,9 @@ class AppPopupMenuButton extends StatelessWidget {
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppPopupMenuStyle.menuRadius),
+        side: palette.popupBorder.a > 0
+            ? BorderSide(color: palette.popupBorder, width: 1)
+            : BorderSide.none,
       ),
       onSelected: onSelected,
       itemBuilder: (context) {
@@ -98,13 +105,13 @@ class AppPopupMenuButton extends StatelessWidget {
                       assetPath: item.assetPath!,
                       fallbackIcon: item.fallbackIcon,
                       size: AppPopupMenuStyle.menuIconSize,
-                      color: AppColors.dark,
+                      color: palette.onPopup,
                     )
                   else
                     Icon(
                       item.fallbackIcon,
                       size: AppPopupMenuStyle.menuIconSize,
-                      color: AppColors.dark,
+                      color: palette.onPopup,
                     ),
                   const SizedBox(width: AppPopupMenuStyle.menuIconTextGap),
                   Expanded(
@@ -112,10 +119,10 @@ class AppPopupMenuButton extends StatelessWidget {
                       item.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: AppPopupMenuStyle.menuTextSize,
                         fontWeight: FontWeight.w500,
-                        color: AppColors.dark,
+                        color: palette.onPopup,
                       ),
                     ),
                   ),
@@ -129,14 +136,14 @@ class AppPopupMenuButton extends StatelessWidget {
         height: AppPopupMenuStyle.triggerButtonSize,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: buttonBackgroundColor,
+          color: resolvedButtonBg,
           borderRadius: BorderRadius.circular(buttonRadius),
         ),
         child: AssetOrIcon(
           assetPath: buttonIconAssetPath,
           fallbackIcon: buttonFallbackIcon,
           size: AppPopupMenuStyle.triggerButtonIconSize,
-          color: buttonIconColor,
+          color: resolvedButtonIcon,
         ),
       ),
     );

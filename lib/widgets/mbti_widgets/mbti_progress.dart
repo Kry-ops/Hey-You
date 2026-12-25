@@ -1,23 +1,28 @@
 // mbti_progress.dart
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_text.dart';
 import '../../core/app_assets.dart';
+import '../../core/app_theme.dart';
 import '../../widgets/asset_or_icon.dart';
 
 import '../../utils/mbti_layout.dart';
 
 // progress di atas card
 class ProgressHeader extends StatelessWidget {
-  const ProgressHeader({required this.current, required this.total});
+  const ProgressHeader({super.key, required this.current, required this.total});
   final int current;
   final int total;
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Column(
       children: [
-        Text('$current / $total', style: AppText.counter),
+        Text(
+          '$current / $total',
+          style: AppText.counter.copyWith(color: palette.onBackground),
+        ),
         const SizedBox(height: 6),
         Row(
           children: [
@@ -52,6 +57,8 @@ class _ProgressBar extends StatelessWidget {
   final double value; // 0.0 sampai 1.0*
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return LayoutBuilder(
       builder: (context, constraints) {
         const radius = BorderRadius.all(Radius.circular(10));
@@ -61,8 +68,8 @@ class _ProgressBar extends StatelessWidget {
             children: [
               // Latar
               Container(
-                decoration: const BoxDecoration(
-                  color: AppColors.progressTrack,
+                decoration: BoxDecoration(
+                  color: palette.progressTrack,
                   borderRadius: radius,
                 ),
               ),
@@ -70,8 +77,8 @@ class _ProgressBar extends StatelessWidget {
               AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 width: constraints.maxWidth * value.clamp(0.0, 1.0),
-                decoration: const BoxDecoration(
-                  color: AppColors.green,
+                decoration: BoxDecoration(
+                  color: palette.primaryAccent,
                   borderRadius: radius,
                 ),
               ),

@@ -1,7 +1,7 @@
 // custom_bottom_nav.dart
 import 'package:flutter/material.dart';
 import '../../utils/home_layout.dart';
-import '../../core/app_colors.dart';
+import '../../core/app_theme.dart';
 import '../asset_or_icon.dart';
 import '../../core/app_text.dart';
 
@@ -39,12 +39,20 @@ class CustomBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Container(
       height: height,
       clipBehavior: Clip.antiAlias,
-      decoration: const BoxDecoration(
-        color: AppColors.dark,
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        border: palette.surfaceBorder != palette.surface
+            ? Border.all(
+                color: palette.surfaceBorder,
+                width: palette.isFestiveChristmas ? 1.3 : 1.0,
+              )
+            : null,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(_bigRadius),
           bottomRight: Radius.circular(_bigRadius),
           topRight: Radius.circular(_smallRadius),
@@ -71,9 +79,9 @@ class CustomBottomNav extends StatelessWidget {
                 bottom: 0,
                 width: indicatorWidth,
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: AppColors.navIndicator,
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    color: palette.navIndicator,
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(
                         HomeLayout.navIndicatorRadius,
                       ),
@@ -103,12 +111,14 @@ class CustomBottomNav extends StatelessWidget {
                               assetPath: items[i].assetPath,
                               fallbackIcon: items[i].fallbackIcon,
                               size: HomeLayout.navIconSize,
-                              color: AppColors.cream,
+                              color: palette.onSurface,
                             ),
                             const SizedBox(height: 4),
                             Text(
                               items[i].label,
-                              style: AppText.navLabel,
+                              style: AppText.navLabel.copyWith(
+                                color: palette.onSurface,
+                              ),
                             ),
                           ],
                         ),

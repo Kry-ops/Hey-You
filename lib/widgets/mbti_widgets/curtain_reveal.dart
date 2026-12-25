@@ -1,7 +1,7 @@
 // curtain_reveal.dart
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
+import '../../core/app_theme.dart';
 import '../../utils/mbti_layout.dart';
 
 // Animasi tirai jatuh: isi dibuka dari atas ke bawah, dan gulungan
@@ -31,6 +31,8 @@ class _CurtainRevealState extends State<CurtainReveal>
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return AnimatedBuilder(
       animation: _controller,
       child: widget.child,
@@ -65,7 +67,7 @@ class _CurtainRevealState extends State<CurtainReveal>
                   child: Container(
                     height: MbtiLayout.curtainRollerHeight,
                     decoration: BoxDecoration(
-                      color: AppColors.curtainRoller,
+                      color: palette.curtainRoller,
                       borderRadius: BorderRadius.circular(
                         MbtiLayout.curtainRollerHeight / 2,
                       ),

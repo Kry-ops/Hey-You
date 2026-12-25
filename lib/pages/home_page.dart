@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 
 import 'profile_page.dart';
 import 'test_mbti_page.dart';
-import '../core/app_colors.dart';
 import '../core/app_assets.dart';
+import '../core/app_theme.dart';
+import '../utils/app_page_route.dart';
 import '../utils/home_layout.dart';
 import '../widgets/home_widgets/video_header.dart';
 import '../widgets/home_widgets/swipe_feature_button.dart';
@@ -15,6 +16,7 @@ import '../pages/sementara.dart';
 
 import '../service/audio_manager.dart';
 import '../widgets/music_widgets/music_popup.dart';
+import '../widgets/theme_widgets/theme_popup.dart';
 
 
 class HomePage extends StatefulWidget {
@@ -58,7 +60,7 @@ class _HomePageState extends State<HomePage> {
   // Membuka halaman tujuan.
   Future<void> _openPage(Widget page) {
     return Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => page),
+      AppPageRoute.smooth(page: page),
     );
   }
 
@@ -69,14 +71,18 @@ class _HomePageState extends State<HomePage> {
         _openPage(const PlaceholderPage('Settings'));
         break;
       case 'theme':
-        _openPage(const PlaceholderPage('Change Theme'));
+        showDialog<void>(
+          context: context,
+          barrierDismissible: true,
+          builder: (_) => const ThemePopup(),
+        );
         break;
       case 'music':
         showDialog<void>(
           context: context,
           barrierDismissible: true,
           builder: (_) => const MusicPopup(),
-          );
+        );
         break;
     }
   }
@@ -107,8 +113,10 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: palette.scaffoldBackground,
 
       // SafeArea menjaga konten agar tidak tertutup status bar.
       body: SafeArea(
@@ -160,6 +168,45 @@ class _HomePageState extends State<HomePage> {
                             VideoHeader(
                               onMenuSelected: _handleMenuSelection,
                             ),
+                            if (palette.isFestiveChristmas) ...[
+                              const SizedBox(height: 14),
+                              Center(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: palette.surface,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: palette.festiveGold,
+                                      width: 1.1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.ac_unit_rounded,
+                                        size: 14,
+                                        color: palette.festiveGold,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Edisi Spesial Natal',
+                                        style: TextStyle(
+                                          color: palette.onSurface,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.7,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                             // PETUNJUK SWIPE.
                             SizedBox(
                               height: HomeLayout.swipeInstructionSpacing,
@@ -183,7 +230,7 @@ class _HomePageState extends State<HomePage> {
                               label: 'Test MBTI',
                               assetPath: AppAssets.iconMbti,
                               fallbackIcon: Icons.checklist_rounded,
-                              color: AppColors.green,
+                              color: palette.primaryAccent,
                               onCompleted: () {
                                 _openPage(const TestMbtiPage());
                               },
@@ -196,7 +243,7 @@ class _HomePageState extends State<HomePage> {
                               label: 'Chose One',
                               assetPath: AppAssets.iconPickOne,
                               fallbackIcon: Icons.touch_app_rounded,
-                              color: AppColors.orange,
+                              color: palette.secondaryAccent,
                               onCompleted: () {
                                 _openPage(const PlaceholderPage('Chose One'));
                               },
@@ -209,7 +256,7 @@ class _HomePageState extends State<HomePage> {
                               label: 'Puzzle Game',
                               assetPath: AppAssets.iconPuzzle,
                               fallbackIcon: Icons.extension_rounded,
-                              color: AppColors.blue,
+                              color: palette.tertiaryAccent,
                               onCompleted: () {
                                 _openPage(const PlaceholderPage('Puzzle Game'));
                               },

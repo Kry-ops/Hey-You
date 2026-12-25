@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hey_you/model/mbti_data.dart';
 import 'package:hey_you/service/local_database.dart';
+import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -78,5 +81,85 @@ void main() {
 
     final user = await db.getActiveUser();
     expect(user.username, LocalDatabase.dummyUsername);
+  });
+
+  test('menyimpan dan memperbarui pengaturan di tabel app_settings', () async {
+    expect(await db.getSetting('app_theme_mode'), isNull);
+
+    await db.setSetting('app_theme_mode', 'dark');
+    expect(await db.getSetting('app_theme_mode'), 'dark');
+
+    await db.setSetting('app_theme_mode', 'christmas');
+    expect(await db.getSetting('app_theme_mode'), 'christmas');
+  });
+
+  test('migrasi database v1 ke v2 mempertahankan history lama dan membuat app_settings', () async {
+    final tempDir = Directory.systemTemp.createTempSync('hey_you_db_v1_test_');
+    final dbPath = p.join(tempDir.path, 'legacy_v1.db');
+
+    final v1Db = await databaseFactory.openDatabase(
+      dbPath,
+      options: OpenDatabaseOptions(
+        version: 1,
+        singleInstance: false,
+        onCreate: (rawDb, _) async {
+          await rawDb.execute('''
+            CREATE TABLE users (
+              id INTEGER PRIMARY KEY,
+              username TEXT NOT NULL UNIQUE,
+              display_name TEXT NOT NULL,
+              bio TEXT NOT NULL,
+              created_at TEXT NOT NULL
+            )
+          ''');
+          await rawDb.execute('''
+            CREATE TABLE mbti_history (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              user_id INTEGER NOT NULL,
+              mbti_type TEXT NOT NULL,
+              mbti_title TEXT NOT NULL,
+              e_percent REAL NOT NULL,
+              s_percent REAL NOT NULL,
+              t_percent REAL NOT NULL,
+              j_percent REAL NOT NULL,
+              taken_at TEXT NOT NULL
+            )
+          ''');
+          await rawDb.insert('users', {
+            'id': 1,
+            'username': LocalDatabase.dummyUsername,
+            'display_name': LocalDatabase.dummyDisplayName,
+            'bio': LocalDatabase.dummyBio,
+            'created_at': DateTime(2026, 12, 21).toIso8601String(),
+          });
+          await rawDb.insert('mbti_history', {
+            'user_id': 1,
+            'mbti_type': 'INFJ',
+            'mbti_title': 'Sang Advokat',
+            'e_percent': 0.25,
+            's_percent': 0.3,
+            't_percent': 0.35,
+            'j_percent': 0.7,
+            'taken_at': DateTime(2026, 12, 21, 10, 0).toIso8601String(),
+          });
+        },
+      ),
+    );
+    await v1Db.close();
+
+    final upgradedDb = LocalDatabase.forTesting(pathOverride: dbPath);
+    try {
+      final history = await upgradedDb.getMbtiHistory();
+      expect(history, hasLength(1));
+      expect(history.single.mbtiType, 'INFJ');
+
+      await upgradedDb.setSetting('app_theme_mode', 'christmas');
+      expect(await upgradedDb.getSetting('app_theme_mode'), 'christmas');
+    } finally {
+      await upgradedDb.close();
+      if (tempDir.existsSync()) {
+        tempDir.deleteSync(recursive: true);
+      }
+    }
   });
 }

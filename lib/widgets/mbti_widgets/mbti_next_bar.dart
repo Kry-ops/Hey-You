@@ -1,17 +1,18 @@
 // mbti_next_bar.dart
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_text.dart';
 import '../../core/app_assets.dart';
+import '../../core/app_theme.dart';
 import '../../widgets/asset_or_icon.dart';
 import '../../utils/mbti_layout.dart';
 
 // BAGIAN 7 — TOMBOL NEXT DAN DEKORASI
-// Tombol hijau di bawah: panah kiri = soal sebelumnya,
+// Tombol di bawah: panah kiri = soal sebelumnya,
 // teks tengah dan panah kanan = lanjut.
 class NextBar extends StatelessWidget {
   const NextBar({
+    super.key,
     required this.label,
     required this.enabled,
     required this.onNext,
@@ -23,11 +24,13 @@ class NextBar extends StatelessWidget {
   final VoidCallback? onPrev;
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       height: MbtiLayout.nextBarHeight,
       decoration: BoxDecoration(
-        color: enabled ? AppColors.green : AppColors.nextDisabled,
+        color: enabled ? palette.primaryAccent : palette.nextDisabled,
         borderRadius: BorderRadius.circular(MbtiLayout.nextBarHeight / 2),
       ),
       child: Row(
@@ -35,6 +38,7 @@ class NextBar extends StatelessWidget {
           _BarArrow(
             assetPath: AppAssets.arrowPrev,
             fallbackIcon: Icons.arrow_left,
+            iconColor: palette.onAccent,
             onTap: onPrev,
           ),
           Expanded(
@@ -42,13 +46,17 @@ class NextBar extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: onNext,
               child: Center(
-                child: Text(label, style: AppText.nextLabel),
+                child: Text(
+                  label,
+                  style: AppText.nextLabel.copyWith(color: palette.onAccent),
+                ),
               ),
             ),
           ),
           _BarArrow(
             assetPath: AppAssets.arrowNext,
             fallbackIcon: Icons.arrow_right,
+            iconColor: palette.onAccent,
             onTap: onNext,
           ),
         ],
@@ -61,10 +69,12 @@ class _BarArrow extends StatelessWidget {
   const _BarArrow({
     required this.assetPath,
     required this.fallbackIcon,
+    required this.iconColor,
     required this.onTap,
   });
   final String assetPath;
   final IconData fallbackIcon;
+  final Color iconColor;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
@@ -81,7 +91,7 @@ class _BarArrow extends StatelessWidget {
               assetPath: assetPath,
               fallbackIcon: fallbackIcon,
               size: 40,
-              color: AppColors.cream,
+              color: iconColor,
             ),
           ),
         ),
@@ -94,6 +104,7 @@ class _BarArrow extends StatelessWidget {
 
 class PillButton extends StatelessWidget {
   const PillButton({
+    super.key,
     required this.label,
     required this.color,
     required this.onTap,
@@ -103,6 +114,8 @@ class PillButton extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -113,7 +126,10 @@ class PillButton extends StatelessWidget {
           color: color,
           borderRadius: BorderRadius.circular(24),
         ),
-        child: Text(label, style: AppText.heading),
+        child: Text(
+          label,
+          style: AppText.heading.copyWith(color: palette.onAccent),
+        ),
       ),
     );
   }

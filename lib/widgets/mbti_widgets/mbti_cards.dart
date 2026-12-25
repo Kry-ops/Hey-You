@@ -2,9 +2,9 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 
-import '../../core/app_colors.dart';
 import '../../core/app_text.dart';
 import '../../core/app_assets.dart';
+import '../../core/app_theme.dart';
 import '../../widgets/asset_or_icon.dart';
 
 import '../../model/mbti_data.dart';
@@ -46,6 +46,8 @@ class _CardShell extends StatelessWidget {
   final double? height; // null = tinggi mengikuti isi*
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     // Jika tinggi ditentukan, isi diletakkan di tengah area kartu.
     final content = height == null
         ? child
@@ -62,7 +64,7 @@ class _CardShell extends StatelessWidget {
       child: Container(
         width: double.infinity,
         height: height,
-        color: AppColors.dark,
+        color: palette.surface,
         child: Stack(
           children: [
             // Isi kartu
@@ -76,7 +78,7 @@ class _CardShell extends StatelessWidget {
               child: content,
             ),
             // Bulatan kecil di kiri atas
-            const Positioned(
+            Positioned(
               left: 14,
               top: 14,
               child: SizedBox(
@@ -84,7 +86,9 @@ class _CardShell extends StatelessWidget {
                 height: MbtiLayout.cardDotSize,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.cream,
+                    color: palette.isFestiveChristmas
+                        ? palette.festiveGold
+                        : palette.onSurface,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -113,6 +117,7 @@ class IntroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final notes = ['Just for fun pren ＞︿＜', 'Akan ada 60 soal BTW'];
 
     return _CardShell(
@@ -123,13 +128,16 @@ class IntroCard extends StatelessWidget {
           children: [
             Text(
               MbtiConfig.introTitle,
-              style: AppText.heading.copyWith(fontSize: 28),
+              style: AppText.heading.copyWith(
+                fontSize: 28,
+                color: palette.onSurface,
+              ),
             ),
             const SizedBox(height: 14),
             Text(
               MbtiConfig.introDescription,
               textAlign: TextAlign.center,
-              style: AppText.question,
+              style: AppText.question.copyWith(color: palette.onSurface),
             ),
             const SizedBox(height: 20),
             for (final note in notes)
@@ -138,7 +146,7 @@ class IntroCard extends StatelessWidget {
                 child: Text(
                   '•  $note',
                   textAlign: TextAlign.center,
-                  style: AppText.answer,
+                  style: AppText.answer.copyWith(color: palette.onSurface),
                 ),
               ),
           ],
@@ -205,6 +213,7 @@ class QuestionCardState extends State<QuestionCard> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final question = widget.question;
     final selected = widget.selected;
     final onSelect = widget.onSelect;
@@ -229,7 +238,9 @@ class QuestionCardState extends State<QuestionCard> {
                         _visibleCharacters.clamp(0, question.length).toInt(),
                       ),
                       textAlign: TextAlign.center,
-                      style: AppText.question,
+                      style: AppText.question.copyWith(
+                        color: palette.onSurface,
+                      ),
                     ),
                   ),
                 );
@@ -261,26 +272,31 @@ class RestCard extends StatelessWidget {
   final int total;
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return _CardShell(
       height: MbtiLayout.cardHeight,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('Jeda Pikiran Bentar ＼(ﾟｰﾟ＼)', style: AppText.heading),
+          Text(
+            'Jeda Pikiran Bentar ＼(ﾟｰﾟ＼)',
+            style: AppText.heading.copyWith(color: palette.onSurface),
+          ),
           const SizedBox(height: 12),
           Text(
             '$answered soal dari $total soal. '
             'udah dijawab.'
             'Lu keren banget bisa jawab.',
             textAlign: TextAlign.center,
-            style: AppText.question,
+            style: AppText.question.copyWith(color: palette.onSurface),
           ),
           const SizedBox(height: 28),
           const _BreathingCircle(),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Kalau udah siap, tekan lanjut pren',
-            style: AppText.answer,
+            style: AppText.answer.copyWith(color: palette.onSurface),
           ),
         ],
       ),
@@ -309,6 +325,8 @@ class _BreathingCircleState extends State<_BreathingCircle>
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return ScaleTransition(
       scale: Tween<double>(
         begin: 0.6,
@@ -318,9 +336,9 @@ class _BreathingCircleState extends State<_BreathingCircle>
         width: 110,
         height: 110,
         decoration: BoxDecoration(
-          color: AppColors.green,
+          color: palette.primaryAccent,
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.cream, width: 3),
+          border: Border.all(color: palette.onSurface, width: 3),
         ),
       ),
     );
@@ -329,26 +347,37 @@ class _BreathingCircleState extends State<_BreathingCircle>
 // Kartu hasil
 
 class ResultCard extends StatelessWidget {
-  const ResultCard({required this.outcome});
+  const ResultCard({super.key, required this.outcome});
   final MbtiOutcome outcome;
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final result = mbtiResults[outcome.type];
+    final titleColor = palette.isFestiveChristmas
+        ? palette.festiveGold
+        : palette.primaryAccent;
+
     return _CardShell(
       child: Column(
         children: [
-          const Text('Ini Hasil Tes Kamu BTW', style: AppText.answer),
+          Text(
+            'Ini Hasil Tes Kamu BTW',
+            style: AppText.answer.copyWith(color: palette.onSurface),
+          ),
           const SizedBox(height: 8),
-          Text(outcome.type, style: AppText.bigCode),
+          Text(
+            outcome.type,
+            style: AppText.bigCode.copyWith(color: palette.onSurface),
+          ),
           Text(
             result?.title ?? '',
-            style: AppText.heading.copyWith(color: AppColors.green),
+            style: AppText.heading.copyWith(color: titleColor),
           ),
           const SizedBox(height: 14),
           Text(
             result?.description ?? '',
             textAlign: TextAlign.center,
-            style: AppText.question,
+            style: AppText.question.copyWith(color: palette.onSurface),
           ),
           const SizedBox(height: 22),
           for (int i = 0; i < pairs.length; i++) ...[
@@ -377,16 +406,20 @@ class _PairBar extends StatelessWidget {
   final double firstPercent; // 0.0 sampai 1.0*
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final firstPct = (firstPercent * 100).round();
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('${letterNames[first]} $firstPct%', style: AppText.answer),
+            Text(
+              '${letterNames[first]} $firstPct%',
+              style: AppText.answer.copyWith(color: palette.onSurface),
+            ),
             Text(
               '${100 - firstPct}% ${letterNames[second]}',
-              style: AppText.answer,
+              style: AppText.answer.copyWith(color: palette.onSurface),
             ),
           ],
         ),
@@ -399,10 +432,10 @@ class _PairBar extends StatelessWidget {
                 height: 10,
                 child: Stack(
                   children: [
-                    Container(color: AppColors.answerIdle),
+                    Container(color: palette.answerIdle),
                     Container(
                       width: constraints.maxWidth * firstPercent,
-                      color: AppColors.green,
+                      color: palette.primaryAccent,
                     ),
                   ],
                 ),

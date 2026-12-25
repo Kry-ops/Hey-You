@@ -1,8 +1,8 @@
 // mbti_top_bar.dart
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_assets.dart';
+import '../../core/app_theme.dart';
 import '../../widgets/app_popup_menu.dart';
 import '../../widgets/asset_or_icon.dart';
 import '../../utils/mbti_layout.dart';
@@ -13,6 +13,7 @@ import '../music_widgets/music_popup.dart';
 // Tombol kembali, tombol menu, dan progress soal.
 class TopBar extends StatelessWidget {
   const TopBar({
+    super.key,
     required this.onBack,
     required this.onMenu,
   });
@@ -22,20 +23,24 @@ class TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _SquareButton(
           assetPath: AppAssets.iconBack,
           fallbackIcon: Icons.chevron_left,
+          backgroundColor: palette.topButtonBg,
+          iconColor: palette.topButtonIcon,
           onTap: onBack,
         ),
 
         // Dropdown menu.
         AppPopupMenuButton(
           tooltip: 'Menu',
-          buttonBackgroundColor: AppColors.dark,
-          buttonIconColor: AppColors.cream,
+          buttonBackgroundColor: palette.topButtonBg,
+          buttonIconColor: palette.topButtonIcon,
           buttonRadius: MbtiLayout.topButtonRadius,
           items: const [
             AppPopupMenuItemData(
@@ -58,28 +63,29 @@ class TopBar extends StatelessWidget {
             ),
           ],
           onSelected: (value) {
+            final dialogPalette = AppPalette.of(context);
             if (value == 'help') {
               showDialog<void>(
                 context: context,
                 builder: (dialogContext) => AlertDialog(
-                  backgroundColor: AppColors.cream,
+                  backgroundColor: dialogPalette.popupBackground,
                   surfaceTintColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(22),
                   ),
-                  title: const Text(
+                  title: Text(
                     'Petunjuk',
                     style: TextStyle(
-                      color: AppColors.dark,
+                      color: dialogPalette.onPopup,
                       fontSize: 18,
                     ),
                   ),
-                  content: const Text(
+                  content: Text(
                     'Pilih jawaban yang paling relevan dengan dirimu. '
                     'Usahakan jawab dengan hati. Setelah itu bisa tekan '
                     'NEXT untuk lanjut (っ °Д °;)っ',
                     style: TextStyle(
-                      color: AppColors.dark,
+                      color: dialogPalette.onPopup,
                       fontSize: 13,
                     ),
                   ),
@@ -88,10 +94,10 @@ class TopBar extends StatelessWidget {
                       onPressed: () {
                         Navigator.of(dialogContext).pop();
                       },
-                      child: const Text(
+                      child: Text(
                         'Mengerti',
                         style: TextStyle(
-                          color: AppColors.dark,
+                          color: dialogPalette.onPopup,
                         ),
                       ),
                     ),
@@ -102,16 +108,16 @@ class TopBar extends StatelessWidget {
               showDialog<void>(
                 context: context,
                 builder: (dialogContext) => AlertDialog(
-                  backgroundColor: AppColors.cream,
+                  backgroundColor: dialogPalette.popupBackground,
                   surfaceTintColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(22),
                   ),
-                  content: const Text(
+                  content: Text(
                     'Nyari apa sih, ga ada apa apa disini （￣︶￣）',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: AppColors.dark,
+                      color: dialogPalette.onPopup,
                       fontSize: 16,
                     ),
                   ),
@@ -120,10 +126,10 @@ class TopBar extends StatelessWidget {
                       onPressed: () {
                         Navigator.of(dialogContext).pop();
                       },
-                      child: const Text(
+                      child: Text(
                         'Dah sana lanjut',
                         style: TextStyle(
-                          color: AppColors.dark,
+                          color: dialogPalette.onPopup,
                         ),
                       ),
                     ),
@@ -149,10 +155,14 @@ class _SquareButton extends StatelessWidget {
   const _SquareButton({
     required this.assetPath,
     required this.fallbackIcon,
+    required this.backgroundColor,
+    required this.iconColor,
     required this.onTap,
   });
   final String assetPath;
   final IconData fallbackIcon;
+  final Color backgroundColor;
+  final Color iconColor;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
@@ -163,14 +173,14 @@ class _SquareButton extends StatelessWidget {
         height: MbtiLayout.topButtonSize,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColors.dark,
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(MbtiLayout.topButtonRadius),
         ),
         child: AssetOrIcon(
           assetPath: assetPath,
           fallbackIcon: fallbackIcon,
           size: MbtiLayout.topButtonIconSize,
-          color: AppColors.cream,
+          color: iconColor,
         ),
       ),
     );

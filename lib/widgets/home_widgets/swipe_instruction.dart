@@ -2,8 +2,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/app_assets.dart';
-import '../../core/app_colors.dart';
 import '../../core/app_text.dart';
+import '../../core/app_theme.dart';
 import '../../utils/home_layout.dart';
 import '../asset_or_icon.dart';
 
@@ -28,6 +28,8 @@ class SwipeInstruction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -36,7 +38,7 @@ class SwipeInstruction extends StatelessWidget {
           assetPath: assetPath,
           fallbackIcon: fallbackIcon,
           size: HomeLayout.swipeIconSize,
-          color: AppColors.dark,
+          color: palette.onBackground,
         ),
 
         SizedBox(width: HomeLayout.swipeIconGap),
@@ -45,7 +47,9 @@ class SwipeInstruction extends StatelessWidget {
         Text(
           label,
           textAlign: TextAlign.center,
-          style: AppText.swipeInstruction,
+          style: AppText.swipeInstruction.copyWith(
+            color: palette.onBackground,
+          ),
         ),
 
         SizedBox(width: HomeLayout.swipeIconGap),
@@ -55,6 +59,7 @@ class SwipeInstruction extends StatelessWidget {
           assetPath: rightAssetPath,
           fallbackIcon: rightFallbackIcon,
           size: HomeLayout.swipeIconSize,
+          color: palette.onBackground,
         ),
       ],
     );

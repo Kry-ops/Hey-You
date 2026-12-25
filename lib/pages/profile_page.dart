@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_assets.dart';
-import '../core/app_colors.dart';
 import '../core/app_text.dart';
+import '../core/app_theme.dart';
 import '../model/mbti_data.dart';
 import '../model/mbti_history_entry.dart';
 import '../model/user_profile.dart';
 import '../service/local_database.dart';
+import '../service/theme_manager.dart';
+import '../utils/app_page_route.dart';
 import '../utils/date_formatter.dart';
 import '../utils/mbti_layout.dart';
 import '../widgets/app_popup_menu.dart';
 import '../widgets/asset_or_icon.dart';
 import '../widgets/music_widgets/music_popup.dart';
+import '../widgets/theme_widgets/theme_popup.dart';
 import 'test_mbti_page.dart';
 
 /// Halaman Profile dengan akun dummy dan History Test MBTI dari database lokal.
@@ -65,16 +68,24 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> _openMbtiTest() async {
     await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => TestMbtiPage(database: _db),
-      ),
+      AppPageRoute.smooth(page: TestMbtiPage(database: _db)),
     );
 
     if (!mounted) return;
     await _loadProfileData();
   }
 
+  void _openThemePopup() {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => const ThemePopup(),
+    );
+  }
+
   void _handleMenuSelected(String value) {
+    final palette = AppPalette.of(context);
+
     switch (value) {
       case 'music':
         showDialog<void>(
@@ -90,25 +101,25 @@ class _ProfilePageState extends State<ProfilePage> {
         showDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            backgroundColor: AppColors.cream,
+            backgroundColor: palette.popupBackground,
             surfaceTintColor: Colors.transparent,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(22),
             ),
-            title: const Text(
+            title: Text(
               'Info Akun Dummy',
               style: TextStyle(
-                color: AppColors.dark,
+                color: palette.onPopup,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            content: const Text(
+            content: Text(
               'Akun ini masih menggunakan akun dummy lokal sementara. '
               'Setiap hasil Test MBTI dan tanggal pengerjaannya disimpan '
               'secara lokal di database SQLite perangkatmu.',
               style: TextStyle(
-                color: AppColors.dark,
+                color: palette.onPopup,
                 fontSize: 13.5,
                 height: 1.45,
               ),
@@ -116,9 +127,9 @@ class _ProfilePageState extends State<ProfilePage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: const Text(
+                child: Text(
                   'Mengerti',
-                  style: TextStyle(color: AppColors.dark),
+                  style: TextStyle(color: palette.onPopup),
                 ),
               ),
             ],
@@ -132,40 +143,42 @@ class _ProfilePageState extends State<ProfilePage> {
     final id = entry.id;
     if (id == null) return;
 
+    final palette = AppPalette.of(context);
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.cream,
+        backgroundColor: palette.popupBackground,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
         ),
-        title: const Text(
+        title: Text(
           'Hapus History?',
           style: TextStyle(
-            color: AppColors.dark,
+            color: palette.onPopup,
             fontWeight: FontWeight.w700,
           ),
         ),
         content: Text(
           'Hapus hasil ${entry.mbtiType} (${formatTanggalWaktu(entry.takenAt)}) '
           'dari daftar history?',
-          style: const TextStyle(color: AppColors.dark),
+          style: TextStyle(color: palette.onPopup),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(
+            child: Text(
               'Batal',
-              style: TextStyle(color: AppColors.dark),
+              style: TextStyle(color: palette.onPopup),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
+            child: Text(
               'Hapus',
               style: TextStyle(
-                color: AppColors.orange,
+                color: palette.secondaryAccent,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -185,40 +198,42 @@ class _ProfilePageState extends State<ProfilePage> {
     final user = _user;
     if (user == null || _history.isEmpty) return;
 
+    final palette = AppPalette.of(context);
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.cream,
+        backgroundColor: palette.popupBackground,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
         ),
-        title: const Text(
+        title: Text(
           'Hapus Semua History?',
           style: TextStyle(
-            color: AppColors.dark,
+            color: palette.onPopup,
             fontWeight: FontWeight.w700,
           ),
         ),
-        content: const Text(
+        content: Text(
           'Semua catatan hasil Test MBTI di akun dummy ini akan dihapus '
           'dari database lokal.',
-          style: TextStyle(color: AppColors.dark),
+          style: TextStyle(color: palette.onPopup),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(
+            child: Text(
               'Batal',
-              style: TextStyle(color: AppColors.dark),
+              style: TextStyle(color: palette.onPopup),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
+            child: Text(
               'Hapus Semua',
               style: TextStyle(
-                color: AppColors.orange,
+                color: palette.secondaryAccent,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -235,6 +250,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _showHistoryDetail(MbtiHistoryEntry entry) {
+    final palette = AppPalette.of(context);
+    final titleColor = palette.isFestiveChristmas
+        ? palette.festiveGold
+        : palette.primaryAccent;
     final percents = [
       entry.ePercent,
       entry.sPercent,
@@ -245,7 +264,7 @@ class _ProfilePageState extends State<ProfilePage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.dark,
+      backgroundColor: palette.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -261,7 +280,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.cream.withValues(alpha: 0.35),
+                    color: palette.onSurface.withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -269,23 +288,26 @@ class _ProfilePageState extends State<ProfilePage> {
                 Text(
                   formatTanggalLengkap(entry.takenAt),
                   style: TextStyle(
-                    color: AppColors.cream.withValues(alpha: 0.8),
+                    color: palette.onSurface.withValues(alpha: 0.8),
                     fontSize: 12.5,
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(entry.mbtiType, style: AppText.bigCode),
+                Text(
+                  entry.mbtiType,
+                  style: AppText.bigCode.copyWith(color: palette.onSurface),
+                ),
                 Text(
                   entry.mbtiTitle,
-                  style: AppText.heading.copyWith(color: AppColors.green),
+                  style: AppText.heading.copyWith(color: titleColor),
                 ),
                 if (entry.description.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   Text(
                     entry.description,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.cream,
+                    style: TextStyle(
+                      color: palette.onSurface,
                       fontSize: 14.5,
                       height: 1.45,
                     ),
@@ -306,8 +328,8 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: FilledButton(
                     onPressed: () => Navigator.of(sheetContext).pop(),
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.green,
-                      foregroundColor: AppColors.cream,
+                      backgroundColor: palette.primaryAccent,
+                      foregroundColor: palette.onAccent,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),
@@ -329,8 +351,10 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: palette.scaffoldBackground,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -344,9 +368,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Column(
                   children: [
                     const SizedBox(height: 20),
-                    _buildTopBar(),
+                    _buildTopBar(palette),
                     const SizedBox(height: 18),
-                    Expanded(child: _buildContent()),
+                    Expanded(child: _buildContent(palette)),
                   ],
                 ),
               ),
@@ -357,7 +381,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar(AppPalette palette) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -368,21 +392,21 @@ class _ProfilePageState extends State<ProfilePage> {
             height: MbtiLayout.topButtonSize,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.dark,
+              color: palette.topButtonBg,
               borderRadius: BorderRadius.circular(MbtiLayout.topButtonRadius),
             ),
-            child: const AssetOrIcon(
+            child: AssetOrIcon(
               assetPath: AppAssets.iconBack,
               fallbackIcon: Icons.chevron_left,
               size: MbtiLayout.topButtonIconSize,
-              color: AppColors.cream,
+              color: palette.topButtonIcon,
             ),
           ),
         ),
-        const Text(
+        Text(
           'PROFILE',
           style: TextStyle(
-            color: AppColors.dark,
+            color: palette.onBackground,
             fontSize: 16,
             fontWeight: FontWeight.w700,
             letterSpacing: 2,
@@ -390,8 +414,8 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
         AppPopupMenuButton(
           tooltip: 'Menu Profile',
-          buttonBackgroundColor: AppColors.dark,
-          buttonIconColor: AppColors.cream,
+          buttonBackgroundColor: palette.topButtonBg,
+          buttonIconColor: palette.topButtonIcon,
           buttonRadius: MbtiLayout.topButtonRadius,
           onSelected: _handleMenuSelected,
           items: const [
@@ -419,10 +443,10 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(AppPalette palette) {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.dark),
+      return Center(
+        child: CircularProgressIndicator(color: palette.onBackground),
       );
     }
 
@@ -432,29 +456,30 @@ class _ProfilePageState extends State<ProfilePage> {
           width: double.infinity,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: AppColors.dark,
+            color: palette.surface,
             borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: palette.surfaceBorder, width: 1.1),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
-                color: AppColors.orange,
+                color: palette.secondaryAccent,
                 size: 40,
               ),
               const SizedBox(height: 12),
               Text(
                 _errorMessage!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.cream, fontSize: 14),
+                style: TextStyle(color: palette.onSurface, fontSize: 14),
               ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: _loadProfileData,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.green,
-                  foregroundColor: AppColors.cream,
+                  backgroundColor: palette.primaryAccent,
+                  foregroundColor: palette.onAccent,
                 ),
                 child: const Text('Coba Lagi'),
               ),
@@ -471,15 +496,15 @@ class _ProfilePageState extends State<ProfilePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildAccountCard(user),
+          _buildAccountCard(user, palette),
           const SizedBox(height: 22),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'History Test MBTI',
                 style: TextStyle(
-                  color: AppColors.dark,
+                  color: palette.onBackground,
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                 ),
@@ -488,7 +513,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 TextButton.icon(
                   onPressed: _confirmClearAllHistory,
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.orange,
+                    foregroundColor: palette.secondaryAccent,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
                       vertical: 4,
@@ -509,7 +534,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           const SizedBox(height: 10),
           if (_history.isEmpty)
-            _buildEmptyHistoryCard()
+            _buildEmptyHistoryCard(palette)
           else
             for (int i = 0; i < _history.length; i++) ...[
               _HistoryItemCard(
@@ -524,14 +549,17 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _buildAccountCard(UserProfile user) {
+  Widget _buildAccountCard(UserProfile user, AppPalette palette) {
     final latestType = _history.isNotEmpty ? _history.first.mbtiType : '-';
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.dark,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(24),
+        border: palette.surfaceBorder != palette.surface
+            ? Border.all(color: palette.surfaceBorder, width: 1.1)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color(0x22000000),
@@ -549,15 +577,15 @@ class _ProfilePageState extends State<ProfilePage> {
                 width: 58,
                 height: 58,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppColors.cream,
+                decoration: BoxDecoration(
+                  color: palette.popupBackground,
                   shape: BoxShape.circle,
                 ),
-                child: const AssetOrIcon(
+                child: AssetOrIcon(
                   assetPath: AppAssets.navProfile,
                   fallbackIcon: Icons.account_circle_outlined,
                   size: 34,
-                  color: AppColors.dark,
+                  color: palette.onPopup,
                 ),
               ),
               const SizedBox(width: 14),
@@ -572,8 +600,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             user.displayName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.cream,
+                            style: TextStyle(
+                              color: palette.onSurface,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                             ),
@@ -587,13 +615,13 @@ class _ProfilePageState extends State<ProfilePage> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.orange,
+                              color: palette.secondaryAccent,
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
+                            child: Text(
                               'DUMMY',
                               style: TextStyle(
-                                color: AppColors.cream,
+                                color: palette.onAccent,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.8,
@@ -607,7 +635,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     Text(
                       '@${user.username}',
                       style: TextStyle(
-                        color: AppColors.cream.withValues(alpha: 0.75),
+                        color: palette.onSurface.withValues(alpha: 0.75),
                         fontSize: 13,
                       ),
                     ),
@@ -615,7 +643,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     Text(
                       user.bio,
                       style: TextStyle(
-                        color: AppColors.cream.withValues(alpha: 0.88),
+                        color: palette.onSurface.withValues(alpha: 0.88),
                         fontSize: 12.5,
                         height: 1.35,
                       ),
@@ -643,32 +671,103 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          ValueListenableBuilder<AppThemeMode>(
+            valueListenable: ThemeManager.instance.themeMode,
+            builder: (context, mode, _) {
+              return Material(
+                color: palette.onSurface.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  onTap: _openThemePopup,
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: palette.surfaceBorder.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.palette_outlined,
+                          size: 18,
+                          color: palette.isFestiveChristmas
+                              ? palette.festiveGold
+                              : palette.onSurface,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Tema: ${mode.label}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: palette.onSurface,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          'Ubah',
+                          style: TextStyle(
+                            color: palette.isFestiveChristmas
+                                ? palette.festiveGold
+                                : palette.secondaryAccent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 18,
+                          color: palette.isFestiveChristmas
+                              ? palette.festiveGold
+                              : palette.secondaryAccent,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildEmptyHistoryCard() {
+  Widget _buildEmptyHistoryCard(AppPalette palette) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
       decoration: BoxDecoration(
-        color: AppColors.dark,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(24),
+        border: palette.surfaceBorder != palette.surface
+            ? Border.all(color: palette.surfaceBorder, width: 1.1)
+            : null,
       ),
       child: Column(
         children: [
-          const AssetOrIcon(
+          AssetOrIcon(
             assetPath: AppAssets.iconMbti,
             fallbackIcon: Icons.checklist_rounded,
             size: 38,
-            color: AppColors.cream,
+            color: palette.onSurface,
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'Belum ada history Test MBTI',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.cream,
+              color: palette.onSurface,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
@@ -679,7 +778,7 @@ class _ProfilePageState extends State<ProfilePage> {
             'tersimpan di sini.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.cream.withValues(alpha: 0.8),
+              color: palette.onSurface.withValues(alpha: 0.8),
               fontSize: 13,
               height: 1.4,
             ),
@@ -688,8 +787,8 @@ class _ProfilePageState extends State<ProfilePage> {
           FilledButton(
             onPressed: _openMbtiTest,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.green,
-              foregroundColor: AppColors.cream,
+              backgroundColor: palette.primaryAccent,
+              foregroundColor: palette.onAccent,
               padding: const EdgeInsets.symmetric(
                 horizontal: 22,
                 vertical: 11,
@@ -720,10 +819,12 @@ class _AccountStatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.cream.withValues(alpha: 0.12),
+        color: palette.onSurface.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -732,15 +833,15 @@ class _AccountStatTile extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              color: AppColors.cream.withValues(alpha: 0.75),
+              color: palette.onSurface.withValues(alpha: 0.75),
               fontSize: 11.5,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.cream,
+            style: TextStyle(
+              color: palette.onSurface,
               fontSize: 17,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.5,
@@ -765,14 +866,25 @@ class _HistoryItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return Material(
-      color: AppColors.dark,
+      color: palette.surface,
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
-        child: Padding(
+        child: Container(
           padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: palette.surfaceBorder != palette.surface
+                ? Border.all(
+                    color: palette.surfaceBorder.withValues(alpha: 0.8),
+                    width: 1.0,
+                  )
+                : null,
+          ),
           child: Row(
             children: [
               Container(
@@ -780,13 +892,13 @@ class _HistoryItemCard extends StatelessWidget {
                 height: 56,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.green,
+                  color: palette.primaryAccent,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
                   entry.mbtiType,
-                  style: const TextStyle(
-                    color: AppColors.cream,
+                  style: TextStyle(
+                    color: palette.onAccent,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.5,
@@ -804,8 +916,8 @@ class _HistoryItemCard extends StatelessWidget {
                           : entry.mbtiType,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.cream,
+                      style: TextStyle(
+                        color: palette.onSurface,
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -816,7 +928,7 @@ class _HistoryItemCard extends StatelessWidget {
                         Icon(
                           Icons.calendar_today_rounded,
                           size: 13,
-                          color: AppColors.cream.withValues(alpha: 0.78),
+                          color: palette.onSurface.withValues(alpha: 0.78),
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -825,7 +937,7 @@ class _HistoryItemCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              color: AppColors.cream.withValues(alpha: 0.85),
+                              color: palette.onSurface.withValues(alpha: 0.85),
                               fontSize: 12.5,
                             ),
                           ),
@@ -836,7 +948,7 @@ class _HistoryItemCard extends StatelessWidget {
                     Text(
                       'Ketuk untuk detail',
                       style: TextStyle(
-                        color: AppColors.cream.withValues(alpha: 0.55),
+                        color: palette.onSurface.withValues(alpha: 0.55),
                         fontSize: 11,
                       ),
                     ),
@@ -848,7 +960,7 @@ class _HistoryItemCard extends StatelessWidget {
                 onPressed: onDelete,
                 icon: Icon(
                   Icons.delete_outline_rounded,
-                  color: AppColors.cream.withValues(alpha: 0.78),
+                  color: palette.onSurface.withValues(alpha: 0.78),
                 ),
               ),
             ],
@@ -872,6 +984,7 @@ class _DimensionPercentBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final clamped = firstPercent.clamp(0.0, 1.0);
     final firstPct = (clamped * 100).round();
 
@@ -880,10 +993,13 @@ class _DimensionPercentBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('${letterNames[first]} $firstPct%', style: AppText.answer),
+            Text(
+              '${letterNames[first]} $firstPct%',
+              style: AppText.answer.copyWith(color: palette.onSurface),
+            ),
             Text(
               '${100 - firstPct}% ${letterNames[second]}',
-              style: AppText.answer,
+              style: AppText.answer.copyWith(color: palette.onSurface),
             ),
           ],
         ),
@@ -896,10 +1012,10 @@ class _DimensionPercentBar extends StatelessWidget {
                 height: 10,
                 child: Stack(
                   children: [
-                    Container(color: AppColors.answerIdle),
+                    Container(color: palette.answerIdle),
                     Container(
                       width: constraints.maxWidth * clamped,
-                      color: AppColors.green,
+                      color: palette.primaryAccent,
                     ),
                   ],
                 ),

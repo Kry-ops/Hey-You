@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hey_you/pages/first_loading_page.dart';
+import 'package:hey_you/core/app_theme.dart';
+import 'package:hey_you/pages/splash_screen_page.dart';
 import 'package:hey_you/service/audio_manager.dart';
+import 'package:hey_you/service/theme_manager.dart';
+import 'package:hey_you/widgets/theme_widgets/christmas_snow_overlay.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ThemeManager.instance.loadSavedTheme();
   runApp(const MyApp());
 }
 
@@ -41,18 +45,30 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'HeYou',
-      theme: ThemeData(
-        useMaterial3: true,
-        textSelectionTheme: const TextSelectionThemeData(
-          cursorColor: Color(0xFF4B4242),
-          selectionColor: Color(0xFFD58A65),
-          selectionHandleColor: Color(0xFF4B4242),
-        ),
-      ),
-      home: const FirstLoadingPage(),
+    return ValueListenableBuilder<AppThemeMode>(
+      valueListenable: ThemeManager.instance.themeMode,
+      builder: (context, mode, _) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'HeYou',
+          theme: AppTheme.buildThemeData(mode),
+          themeAnimationDuration: const Duration(milliseconds: 350),
+          themeAnimationCurve: Curves.easeInOutCubic,
+          builder: (context, child) {
+            final palette = AppPalette.of(context);
+            return Stack(
+              children: [
+                ?child,
+                if (palette.isFestiveChristmas)
+                  const Positioned.fill(
+                    child: ChristmasSnowOverlay(),
+                  ),
+              ],
+            );
+          },
+          home: const SplashScreenPage(),
+        );
+      },
     );
   }
 }

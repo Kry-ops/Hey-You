@@ -2,8 +2,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_assets.dart';
+import '../../core/app_theme.dart';
 import '../../utils/home_layout.dart';
 import '../app_popup_menu.dart';
 import '../asset_or_icon.dart';
@@ -90,6 +90,8 @@ class _VideoHeaderState extends State<VideoHeader> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return AspectRatio(
       aspectRatio: HomeLayout.headerAspectRatio,
       child: Container(
@@ -100,7 +102,7 @@ class _VideoHeaderState extends State<VideoHeader> {
             HomeLayout.headerRadius,
           ),
           border: Border.all(
-            color: AppColors.videoFrame,
+            color: palette.surfaceBorder,
             width: HomeLayout.headerBorder,
           ),
         ),
@@ -150,6 +152,7 @@ class _VideoHeaderState extends State<VideoHeader> {
               top: 8,
               left: 8,
               child: _OverlayButton(
+                backgroundColor: palette.overlayButtonBg,
                 child: AssetOrIcon(
                   assetPath: AppAssets.logo,
                   fallbackIcon: Icons.pets,
@@ -164,8 +167,8 @@ class _VideoHeaderState extends State<VideoHeader> {
               right: 8,
               child: AppPopupMenuButton(
                 tooltip: 'Pengaturan aplikasi',
-                buttonBackgroundColor: AppColors.overlay,
-                buttonIconColor: AppColors.dark,
+                buttonBackgroundColor: palette.overlayButtonBg,
+                buttonIconColor: palette.overlayButtonIcon,
                 buttonRadius: 12,
                 onSelected: (value) {
                   widget.onMenuSelected?.call(value);
@@ -179,7 +182,7 @@ class _VideoHeaderState extends State<VideoHeader> {
                   ),
                   AppPopupMenuItemData(
                     value: 'theme',
-                    label: 'Dark theme',
+                    label: 'Tema Aplikasi',
                     assetPath: AppAssets.iconTheme,
                     fallbackIcon: Icons.palette_outlined,
                   ),
@@ -203,26 +206,23 @@ class _VideoHeaderState extends State<VideoHeader> {
 class _OverlayButton extends StatelessWidget {
   const _OverlayButton({
     required this.child,
-    this.onTap,
+    required this.backgroundColor,
   });
 
   final Widget child;
-  final VoidCallback? onTap;
+  final Color backgroundColor;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: HomeLayout.overlayButtonSize,
-        height: HomeLayout.overlayButtonSize,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.overlay,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: child,
+    return Container(
+      width: HomeLayout.overlayButtonSize,
+      height: HomeLayout.overlayButtonSize,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
       ),
+      child: child,
     );
   }
 }

@@ -1,9 +1,9 @@
 // mbti_answer_option.dart
 import 'package:flutter/material.dart';
 
-import '../../core/app_colors.dart';
 import '../../core/app_text.dart';
 import '../../core/app_assets.dart';
+import '../../core/app_theme.dart';
 import '../../utils/mbti_layout.dart';
 import '../asset_or_icon.dart';
 
@@ -23,7 +23,8 @@ class AnswerOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Ukuran bulatan krem di sebelah kiri.
+    final palette = AppPalette.of(context);
+    // Ukuran bulatan di sebelah kiri.
     const circleSize = MbtiLayout.answerHeight - 12;
 
     return GestureDetector(
@@ -35,7 +36,7 @@ class AnswerOption extends StatelessWidget {
 
         // Warna berubah sesuai kondisi pilihan.
         decoration: BoxDecoration(
-          color: selected ? AppColors.green : AppColors.answerIdle,
+          color: selected ? palette.primaryAccent : palette.answerIdle,
           borderRadius: BorderRadius.circular(
             MbtiLayout.answerHeight / 2,
           ),
@@ -43,23 +44,23 @@ class AnswerOption extends StatelessWidget {
 
         child: Row(
           children: [
-            // Bulatan krem berisi ikon centang ketika dipilih.
+            // Bulatan berisi ikon centang ketika dipilih.
             Container(
               width: circleSize,
               height: circleSize,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: AppColors.cream,
+              decoration: BoxDecoration(
+                color: palette.onAccent,
                 shape: BoxShape.circle,
               ),
 
               // Ikon hanya muncul jika jawaban dipilih.
               child: selected
-                  ? const AssetOrIcon(
+                  ? AssetOrIcon(
                       assetPath: AppAssets.iconCheck,
                       fallbackIcon: Icons.check_rounded,
                       size: 18,
-                      color: AppColors.green,
+                      color: palette.primaryAccent,
                     )
                   : null,
             ),
@@ -70,7 +71,7 @@ class AnswerOption extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: AppText.answer,
+                style: AppText.answer.copyWith(color: palette.onAccent),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

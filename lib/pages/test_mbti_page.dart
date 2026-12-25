@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../core/app_colors.dart';
+import '../core/app_theme.dart';
 
 import '../model/mbti_data.dart';
 import '../service/local_database.dart';
@@ -48,32 +48,33 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
       Navigator.of(context).pop();
       return;
     }
+    final palette = AppPalette.of(context);
     final leave = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.background,
+        backgroundColor: palette.popupBackground,
         surfaceTintColor: Colors.transparent,
-        title: const Text(
+        title: Text(
           'Keluar dari test?',
-          style: TextStyle(color: AppColors.dark),
+          style: TextStyle(color: palette.onPopup),
         ),
-        content: const Text(
+        content: Text(
           'Jawaban yang sudah dijawab akan hilang kalau keluar sekarang NYET!!! (¬_¬ )',
-          style: TextStyle(color: AppColors.dark),
+          style: TextStyle(color: palette.onPopup),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text(
+            child: Text(
               'Lanjutkan',
-              style: TextStyle(color: AppColors.green),
+              style: TextStyle(color: palette.primaryAccent),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text(
+            child: Text(
               'Keluar',
-              style: TextStyle(color: AppColors.orange),
+              style: TextStyle(color: palette.secondaryAccent),
             ),
           ),
         ],
@@ -119,32 +120,33 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
   void _handleNext() {
     // AudioManager.instance.playEffect('mbti_sound_assets/next_sound.MP3');
     if (_answers[_index] == null) {
+      final palette = AppPalette.of(context);
       showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          backgroundColor: AppColors.cream,
+          backgroundColor: palette.popupBackground,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
           ),
 
           // Judul pop-up.
-          title: const Text(
+          title: Text(
             '(¬_¬")',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.dark,
+              color: palette.onPopup,
               fontWeight: FontWeight.bold,
               fontSize: 20,
             ),
           ),
 
           // Pesan peringatan.
-          content: const Text(
+          content: Text(
             'Pilih jawaban dulu nyet, baru bisa lanjut!',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.dark,
+              color: palette.onPopup,
               fontSize: 15,
             ),
           ),
@@ -157,8 +159,8 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
                 Navigator.of(dialogContext).pop();
               },
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.dark,
-                foregroundColor: AppColors.cream,
+                backgroundColor: palette.topButtonBg,
+                foregroundColor: palette.topButtonIcon,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -228,7 +230,7 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
   }
 
  
-  List<Widget> _buildBody() {
+  List<Widget> _buildBody(AppPalette palette) {
     switch (_phase) {
       case _Phase.intro:
         return [
@@ -276,19 +278,19 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
           ),
           if (_isOutcomeSaved) ...[
             const SizedBox(height: 12),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   Icons.check_circle_rounded,
                   size: 16,
-                  color: AppColors.green,
+                  color: palette.primaryAccent,
                 ),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
                 Text(
                   'Hasil tersimpan di History Profile',
                   style: TextStyle(
-                    color: AppColors.dark,
+                    color: palette.onBackground,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -299,13 +301,13 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
           const SizedBox(height: 16),
           PillButton(
             label: 'Ulangi Tes',
-            color: AppColors.green,
+            color: palette.primaryAccent,
             onTap: _restart,
           ),
           const SizedBox(height: 10),
           PillButton(
             label: 'Kembali ke Home',
-            color: AppColors.answerIdle,
+            color: palette.answerIdle,
             onTap: () => Navigator.of(context).pop(),
           ),
         ];
@@ -348,6 +350,8 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+
     return PopScope(
       // Tombol kembali bawaan Android juga melewati konfirmasi.
       canPop: false,
@@ -355,7 +359,7 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
         if (!didPop) _handleBack();
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: palette.scaffoldBackground,
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -396,7 +400,7 @@ class _TestMbtiPageState extends State<TestMbtiPage> {
                                 },
                               ),
                               const SizedBox(height: MbtiLayout.topToProgress),
-                              ..._buildBody(),
+                              ..._buildBody(palette),
                             ],
                           ),
                         ),
